@@ -70,3 +70,34 @@ Un processus de **revue de code** bien structuré garantit un code de haute qual
 En suivant ces étapes, les équipes peuvent **collaborer efficacement** et **livrer des fonctionnalités fiables** en toute confiance.
 
 ✨ **Une bonne revue de code, c’est du meilleur code et une équipe plus forte !** 🚀  
+
+---
+
+## ⚙️ 6. **PRs mécaniques : sans ticket, sans relecteur** (MAIR-1248)
+
+Une **PR mécanique** ne fait que :
+- monter une version (dépendance, lib interne, image, pin de `mairie360/CICD`) ;
+- régénérer un contrat (`contracts/openapi.json` d'un front après la montée de son package `*-openapi`) ;
+- rafraîchir un lockfile (`package-lock.json`, `Cargo.lock`…).
+
+Elle n'a besoin **ni de ticket Jira, ni d'issue, ni d'item Project, ni de relecteur**, et la section
+« Personal data » du modèle de PR peut être retirée. La classe est décidée **par le diff**, jamais par
+le titre ou un label : le check RGPD de `mairie360/CICD` (`tests/gdpr/pr/mechanical.mjs`) la reconnaît
+et la laisse passer ; toute autre modification (code, tests, docs, nouvelle dépendance) rend la PR
+fonctionnelle, et une PR fonctionnelle sans section RGPD reste bloquée.
+
+Les PRs Renovate des libs et images internes sont mergées seules une fois la CI verte (MAIR-1247) ;
+les autres PRs mécaniques sont mergées dès que la CI est verte, sans attendre de revue.
+
+---
+
+## 🎫 7. **Valider un ticket, pas chaque PR** (MAIR-1248)
+
+Un ticket fonctionnel touche souvent plusieurs dépôts (API, BFF, front, Deploiment). La **validation
+humaine se fait une fois, sur l'ensemble de ses PRs** :
+- chaque PR du ticket liste les autres dans sa description (« Other PRs of the ticket ») ;
+- le relecteur relit le ticket de bout en bout (toutes les PRs) et approuve chacune dans la même passe ;
+- les PRs sont mergées dans l'ordre des couches (API → BFF → front), chacune avec sa CI verte ; pendant
+  le développement, la PR consommatrice peut pointer sur la préversion du contrat de la PR productrice
+  (`0.0.0-pr-<n>-<sha>`, MAIR-1244), remplacée par la version `dev` avant le merge (le check
+  « Contract pins » l'impose).
